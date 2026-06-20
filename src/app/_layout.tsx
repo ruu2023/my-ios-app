@@ -1,15 +1,23 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { ClerkLoaded, ClerkProvider, useAuth } from '@clerk/clerk-expo'
+import { ConvexProviderWithClerk } from 'convex/react-clerk'
+import { ConvexReactClient } from 'convex/react'
+import { Stack } from 'expo-router'
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { tokenCache } from '@/lib/token-cache'
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!
+const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL!
+
+const convex = new ConvexReactClient(convexUrl, { unsavedChangesWarning: false })
+
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
+    <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
+      <ClerkLoaded>
+        <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
+          <Stack screenOptions={{ headerShown: false }} />
+        </ConvexProviderWithClerk>
+      </ClerkLoaded>
+    </ClerkProvider>
+  )
 }

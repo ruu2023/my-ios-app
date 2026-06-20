@@ -1,5 +1,7 @@
+import { useAuth } from '@clerk/clerk-expo';
 import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Platform, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -29,6 +31,14 @@ function getDevMenuHint() {
 }
 
 export default function HomeScreen() {
+  const { signOut } = useAuth()
+  const router = useRouter()
+
+  const onSignOut = async () => {
+    await signOut()
+    router.replace('/(auth)/sign-in')
+  }
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
@@ -56,6 +66,14 @@ export default function HomeScreen() {
         </ThemedView>
 
         {Platform.OS === 'web' && <WebBadge />}
+
+        <TouchableOpacity style={styles.paywallButton} onPress={() => router.push('/paywall')}>
+          <ThemedText type="small" style={styles.paywallText}>プレミアムプランを見る</ThemedText>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.signOutButton} onPress={onSignOut}>
+          <ThemedText type="small" style={styles.signOutText}>サインアウト</ThemedText>
+        </TouchableOpacity>
       </SafeAreaView>
     </ThemedView>
   );
@@ -94,5 +112,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.four,
     borderRadius: Spacing.four,
+  },
+  paywallButton: {
+    paddingVertical: Spacing.two,
+  },
+  paywallText: {
+    color: '#208AEF',
+  },
+  signOutButton: {
+    paddingVertical: Spacing.two,
+  },
+  signOutText: {
+    color: '#e53e3e',
   },
 });
